@@ -7,7 +7,7 @@
     <style>
         :root {
             --bg: #090d16;
-            --card: rgba(20, 28, 45, 0.8);
+            --card: rgba(20, 28, 45, 0.85);
             --accent: #00f2fe;
             --accent2: #4facfe;
             --text: #f1f5f9;
@@ -73,7 +73,7 @@
         .card {
             background: var(--card);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(0, 242, 254, 0.15);
+            border: 1px solid rgba(0, 242, 254, 0.2);
             border-radius: 16px;
             overflow: hidden;
             transition: transform 0.3s, box-shadow 0.3s;
@@ -82,14 +82,33 @@
         }
         .card:hover {
             transform: translateY(-6px);
-            box-shadow: 0 10px 25px rgba(0, 242, 254, 0.2);
+            box-shadow: 0 10px 25px rgba(0, 242, 254, 0.25);
             border-color: var(--accent);
         }
-        .card img { 
-            width: 100%; 
-            height: 155px; 
-            object-fit: cover; 
-            background: linear-gradient(135deg, #1e293b, #0f172a); 
+        .banner {
+            width: 100%;
+            height: 130px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0284c7 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 15px;
+            position: relative;
+            border-bottom: 1px solid rgba(0, 242, 254, 0.2);
+        }
+        .banner-icon {
+            font-size: 2rem;
+            margin-bottom: 6px;
+        }
+        .banner-text {
+            font-weight: 800;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0, 242, 254, 0.6);
+            text-transform: uppercase;
         }
         .card-body { padding: 16px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
         .badge { font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
@@ -111,7 +130,8 @@
             border-radius: 8px;
             font-weight: 700;
             font-size: 0.9rem;
-            transition: opacity 0.2s;
+            cursor: pointer;
+            display: inline-block;
         }
         .btn:hover { opacity: 0.85; }
     </style>
@@ -140,10 +160,22 @@
     let allProducts = [];
     let currentCategory = 'ALL';
 
+    function getIcon(category) {
+        if (category.includes('Popular')) return '🔥';
+        if (category.includes('Non Root')) return '📱';
+        if (category.includes('Root')) return '🛡️';
+        if (category.includes('IOS')) return '🍎';
+        return '⚡';
+    }
+
     async function loadData() {
-        const res = await fetch('products.json?v=' + Date.now());
-        allProducts = await res.json();
-        renderProducts();
+        try {
+            const res = await fetch('products.json?v=' + Date.now());
+            allProducts = await res.json();
+            renderProducts();
+        } catch (e) {
+            document.getElementById('grid').innerHTML = '<p style="text-align:center;color:#94a3b8;">Loading products... Please run the GitHub Action once if empty.</p>';
+        }
     }
 
     function filterCategory(cat, btn) {
@@ -165,12 +197,13 @@
         });
 
         filtered.forEach(p => {
-            const proxyImg = "https://wsrv.nl" + encodeURIComponent(p.img) + "&w=400&output=webp";
-            const fallbackImg = "https://placehold.co" + encodeURIComponent(p.name);
-
+            const botUrl = "https://t.me/rafin_store_bot";
             grid.innerHTML += `
                 <div class="card">
-                    <img src="${proxyImg}" onerror="this.onerror=null;this.src='${fallbackImg}';" alt="${p.name}" loading="lazy">
+                    <div class="banner">
+                        <div class="banner-icon">${getIcon(p.category)}</div>
+                        <div class="banner-text">${p.name}</div>
+                    </div>
                     <div class="card-body">
                         <div>
                             <div class="badge">${p.category}</div>
@@ -178,7 +211,7 @@
                         </div>
                         <div class="footer">
                             <span class="price">৳${p.price}</span>
-                            <a href="https://t.me/rafin_store_bot" target="_blank" class="btn">Buy Now</a>
+                            <a href="${botUrl}" target="_blank" rel="noopener noreferrer" class="btn">Buy Now</a>
                         </div>
                     </div>
                 </div>
