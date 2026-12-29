@@ -165,9 +165,8 @@
         });
 
         filtered.forEach(p => {
-            // Proxy image URL to bypass hotlink protection
-            const proxyImg = `https://wsrv.nl{encodeURIComponent(p.img)}&w=400&output=webp`;
-            const fallbackImg = `https://placehold.co{encodeURIComponent(p.name)}`;
+            const proxyImg = "https://wsrv.nl" + encodeURIComponent(p.img) + "&w=400&output=webp";
+            const fallbackImg = "https://placehold.co" + encodeURIComponent(p.name);
 
             grid.innerHTML += `
                 <div class="card">
@@ -179,7 +178,7 @@
                         </div>
                         <div class="footer">
                             <span class="price">৳${p.price}</span>
-                            <a href="https://t.me" target="_blank" class="btn">Buy Now</a>
+                            <a href="https://t.me/rafin_store_bot" target="_blank" class="btn">Buy Now</a>
                         </div>
                     </div>
                 </div>
