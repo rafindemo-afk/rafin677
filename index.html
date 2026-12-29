@@ -1,0 +1,184 @@
+cat << 'EOF' > index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Gaming Store | Live Prices</title>
+    <style>
+        :root {
+            --bg: #090d16;
+            --card: rgba(20, 28, 45, 0.75);
+            --accent: #00f2fe;
+            --accent2: #4facfe;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            background: radial-gradient(circle at top right, #132238, var(--bg) 60%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        header { text-align: center; padding: 30px 10px; }
+        header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        header p { color: var(--muted); margin-top: 8px; }
+        .controls {
+            max-width: 1100px;
+            margin: 0 auto 25px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tab {
+            background: var(--card);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .tab.active, .tab:hover {
+            background: linear-gradient(90deg, var(--accent2), var(--accent));
+            color: #000;
+            font-weight: bold;
+        }
+        input[type="text"] {
+            background: var(--card);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 20px;
+            outline: none;
+            width: 260px;
+        }
+        .grid {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 242, 254, 0.15);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px rgba(0, 242, 254, 0.2);
+            border-color: var(--accent);
+        }
+        .card img { width: 100%; height: 150px; object-fit: cover; background: #0f172a; }
+        .card-body { padding: 16px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .badge { font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .title { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; }
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .price { font-size: 1.3rem; font-weight: 800; color: #38bdf8; }
+        .btn {
+            background: linear-gradient(90deg, var(--accent2), var(--accent));
+            color: #090d16;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>⚡ Live Store Price List</h1>
+    <p>Instant Digital Delivery • Updated Automatically</p>
+</header>
+
+<div class="controls">
+    <div class="tabs" id="tabs">
+        <button class="tab active" onclick="filterCategory('ALL', this)">All</button>
+        <button class="tab" onclick="filterCategory('Popular Item', this)">Popular</button>
+        <button class="tab" onclick="filterCategory('Non Root Panel', this)">Non-Root</button>
+        <button class="tab" onclick="filterCategory('Root Panel', this)">Root</button>
+        <button class="tab" onclick="filterCategory('IOS Panel', this)">iOS</button>
+    </div>
+    <input type="text" id="search" placeholder="Search products..." onkeyup="renderProducts()">
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+    let allProducts = [];
+    let currentCategory = 'ALL';
+
+    async function loadData() {
+        const res = await fetch('products.json?v=' + Date.now());
+        allProducts = await res.json();
+        renderProducts();
+    }
+
+    function filterCategory(cat, btn) {
+        currentCategory = cat;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        renderProducts();
+    }
+
+    function renderProducts() {
+        const query = document.getElementById('search').value.toLowerCase();
+        const grid = document.getElementById('grid');
+        grid.innerHTML = '';
+
+        const filtered = allProducts.filter(p => {
+            const matchCat = currentCategory === 'ALL' || p.category === currentCategory;
+            const matchText = p.name.toLowerCase().includes(query);
+            return matchCat && matchText;
+        });
+
+        filtered.forEach(p => {
+            grid.innerHTML += `
+                <div class="card">
+                    <img src="${p.img}" alt="${p.name}" loading="lazy">
+                    <div class="card-body">
+                        <div>
+                            <div class="badge">${p.category}</div>
+                            <div class="title">${p.name}</div>
+                        </div>
+                        <div class="footer">
+                            <span class="price">৳${p.price}</span>
+                            <a href="https://t.me" target="_blank" class="btn">Buy Now</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    loadData();
+</script>
+</body>
+</html>
+
